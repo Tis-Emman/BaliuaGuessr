@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(node -e \"const m = require\\('./node_modules/@vis.gl/react-google-maps/dist/index.cjs'\\); console.log\\(Object.keys\\(m\\).filter\\(k => k.toLowerCase\\(\\).includes\\('event'\\) || k.toLowerCase\\(\\).includes\\('map'\\) || k.toLowerCase\\(\\).includes\\('click'\\)\\).join\\('\\\\n'\\)\\)\")"
+    ]
+  }
+}

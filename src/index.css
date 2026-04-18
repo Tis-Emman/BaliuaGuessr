@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Remove default body margin/padding; dark base */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0a0a0a;
+  color: #f5f5f5;
+}
+
+/* Prevent Street View's touch-action from fighting Tailwind */
+.gm-style {
+  font-family: inherit;
+}
