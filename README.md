@@ -1,6 +1,37 @@
 # BaliuagGuessr
 
-A GeoGuessr-style web game set entirely in **Baliuag, Bulacan, Philippines**. You're dropped into a random Google Street View location inside the municipality and must pin your guess on a map. Score is based on how close you are to the actual location.
+A GeoGuessr-style web game set entirely in **Baliuag, Bulacan, Philippines**. Drop into a random Google Street View location, explore the streets, and pin your guess on the map. The closer you are, the higher you score.
+
+Built with React 18, Vite, Tailwind CSS, and Google Maps via `@vis.gl/react-google-maps`.
+
+---
+
+## Features
+
+- **5-round Street View gameplay** — walk, pan, and zoom to figure out where you are in Baliuag
+- **Barangay Challenge** — guess which of the 27 barangays you're in for a +1,000 bonus per round
+- **Baliuag Explorer** — tracks which barangays you've visited across all games (persisted in localStorage)
+- **Interactive result map** — zoom and pan the result map; tap either pin to open the location in Google Maps Street View
+- **Distance scoring** — Haversine-based distance calculation with tiered scoring (up to 5,000 pts per round)
+- **Dark theme UI** — responsive design for desktop and mobile
+- **No backend** — fully static, runs from a JSON file of pre-validated Street View locations
+
+---
+
+## Scoring
+
+| Distance     | Points |
+| ------------ | ------ |
+| < 50 m       | 5,000  |
+| < 200 m      | 4,000  |
+| < 500 m      | 3,000  |
+| < 1 km       | 2,000  |
+| < 3 km       | 1,000  |
+| ≥ 3 km       | 0–500  |
+
+**Barangay bonus:** +1,000 for correctly identifying the barangay.
+
+**Max score per game:** 30,000 (5 rounds × 6,000)
 
 ---
 
@@ -12,7 +43,7 @@ A GeoGuessr-style web game set entirely in **Baliuag, Bulacan, Philippines**. Yo
    - **Maps JavaScript API**
    - **Street View Static API** (used by the location generator)
 4. Go to **APIs & Services → Credentials** and create an **API Key**
-5. (Optional but recommended) Restrict the key to your domain in production
+5. (Recommended) Restrict the key to your domain in production
 
 ---
 
@@ -23,8 +54,8 @@ A GeoGuessr-style web game set entirely in **Baliuag, Bulacan, Philippines**. Yo
 npm install
 
 # 2. Add your API key
-cp .env.example .env
-# Edit .env and set VITE_GOOGLE_MAPS_API_KEY=your_actual_key
+#    Create a .env file in the project root:
+#    VITE_GOOGLE_MAPS_API_KEY=your_actual_key
 
 # 3. Generate Street View locations (one-time, ~2–5 minutes)
 node scripts/generateLocations.js
@@ -35,68 +66,73 @@ npm run dev
 # Open http://localhost:5173
 ```
 
+> The app ships with 5 fallback locations so you can test the game flow before running the generator.
+
 ---
 
 ## Build for Production
 
 ```bash
 npm run build
-# Output is in the dist/ folder — deploy to Vercel, Netlify, or GitHub Pages
+# Output is in dist/ — deploy to any static host
 ```
 
-For **Vercel / Netlify**: set `VITE_GOOGLE_MAPS_API_KEY` as an environment variable in the dashboard. The build command is `npm run build` and the publish directory is `dist`.
+For **Vercel / Netlify**: set `VITE_GOOGLE_MAPS_API_KEY` as an environment variable in the dashboard. Build command: `npm run build`, publish directory: `dist`.
 
 ---
 
-## How to Play
+## Tech Stack
 
-- You are dropped into a random Street View location somewhere in Baliuag
-- Walk around and explore to figure out where you are
-- Click on the map on the right to place your guess pin
-- Hit **Submit Guess** to score the round
-- 5 rounds total — max score is **25,000 points**
-
-### Scoring
-
-| Distance | Points |
-|---|---|
-| < 50 m | 5,000 |
-| < 200 m | 4,000 |
-| < 500 m | 3,000 |
-| < 1 km | 2,000 |
-| < 3 km | 1,000 |
-| ≥ 3 km | 0–500 |
-
----
-
-## Known Limitations
-
-- **Street View coverage is uneven** — Baliuag's interior barangays and rural roads may have sparse or no coverage. The generator automatically validates each point, but you may see panoramas from the same main roads repeatedly.
-- If the generator finds fewer than 200 locations after 2,000 attempts, try running it again (it picks random points, so results vary) or expand `BALIUAG_BOUNDS` in `src/constants.js`.
-- The guess map is restricted to the Baliuag bounding box (`strictBounds: true`), so you cannot pan outside the municipality.
-- Street View labels (addresses, road names) are hidden, but Google's UI chrome (navigation arrows, compass) is preserved intentionally.
+| Layer       | Technology                                    |
+| ----------- | --------------------------------------------- |
+| Framework   | React 18 + Vite                               |
+| Styling     | Tailwind CSS                                  |
+| Maps        | `@vis.gl/react-google-maps` (Google official) |
+| Icons       | Lucide React                                  |
+| Utilities   | clsx                                          |
+| Backend     | None — static JSON                            |
 
 ---
 
 ## Project Structure
 
 ```
-src/
-  components/
-    GameScreen.jsx       — main layout (Street View + guess map)
-    StreetViewPanel.jsx  — imperative google.maps.StreetViewPanorama
-    GuessMap.jsx         — @vis.gl/react-google-maps Map + AdvancedMarker
-    TopBar.jsx           — round indicator + score + Give Up
-    RoundResultModal.jsx — post-guess overlay with result map
-    FinalScoreScreen.jsx — end-of-game summary
-  hooks/
-    useGameState.js      — all game logic
-  utils/
-    distance.js          — Haversine formula
-    scoring.js           — score + distance formatting
-  constants.js           — bounds, center, round count
-scripts/
-  generateLocations.js   — Node 18+ script to build locations.json
-public/
-  locations.json         — pre-validated Street View points
+├── public/
+│   └── locations.json         — pre-validated Street View points
+├── scripts/
+│   └── generateLocations.js   — Node 18+ script to build locations.json
+└── src/
+    ├── App.jsx                — APIProvider + game state wiring
+    ├── main.jsx               — React entry point
+    ├── index.css              — Tailwind directives
+    ├── constants.js           — bounds, center, rounds, barangay data
+    ├── components/
+    │   ├── GameScreen.jsx       — main layout (Street View + guess map)
+    │   ├── StreetViewPanel.jsx  — imperative google.maps.StreetViewPanorama
+    │   ├── GuessMap.jsx         — interactive map + barangay selector
+    │   ├── TopBar.jsx           — round indicator, score, Give Up
+    │   ├── RoundResultModal.jsx — result overlay with interactive map + links
+    │   └── FinalScoreScreen.jsx — final score, explorer progress, breakdown
+    ├── hooks/
+    │   └── useGameState.js      — all game logic + barangay scoring
+    └── utils/
+        ├── barangay.js          — barangay detection + explorer localStorage
+        ├── distance.js          — Haversine formula
+        └── scoring.js           — score calculation + distance formatting
 ```
+
+---
+
+## Known Limitations
+
+- **Street View coverage is uneven** — Baliuag's interior barangays and rural roads may have sparse or no coverage. The generator validates each point, but you may see panoramas from the same main roads repeatedly.
+- If the generator finds fewer than 200 locations after 2,000 attempts, run it again or expand `BALIUAG_BOUNDS` in `src/constants.js`.
+- The guess map is restricted to the Baliuag bounding box (`strictBounds: true`).
+- Street View labels (addresses, road names) are hidden; navigation UI (arrows, compass) is preserved.
+- Barangay detection uses a nearest-center approximation, not official boundary polygons.
+
+---
+
+## License
+
+MIT
